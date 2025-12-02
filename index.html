@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ChatBot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">ChatBot</div>
+
+    <div id="chat-box" class="chat-box"></div>
+
+    <div class="input-area">
+        <input id="user-input" type="text" placeholder="Ketik pesan..." autocomplete="off">
+        <button onclick="sendMessage()">Kirim</button>
+    </div>
+</div>
+
+<script>
+    function appendMessage(sender, text) {
+        let box = document.getElementById("chat-box");
+        let div = document.createElement("div");
+
+        div.className = sender === "user" ? "bubble user" : "bubble bot";
+        div.innerHTML = text;
+
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMessage() {
+        let msg = document.getElementById("user-input").value.trim();
+        if (!msg) return;
+
+        appendMessage("user", msg);
+        document.getElementById("user-input").value = "";
+
+        let formData = new FormData();
+        formData.append("message", msg);
+
+        fetch("/chat", { method: "POST", body: formData })
+            .then(res => res.json())
+            .then(data => {
+                appendMessage("bot", data.reply);
+            });
+    }
+
+    // Enter untuk kirim
+    document.getElementById("user-input")
+        .addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
+</script>
+
+</body>
+</html>
